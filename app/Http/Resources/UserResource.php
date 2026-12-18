@@ -16,7 +16,7 @@ class UserResource extends JsonResource
             'username' => $this->username,
             'email' => $this->when($request->user()?->id === $this->id, $this->email),
             'bio' => $this->bio,
-            'avatar_url' => $this->avatar ? Storage::url($this->avatar) : null,
+            'avatar_url' => $this->avatar ? Storage::disk('public')->url($this->avatar) : null,
             'followers_count' => $this->followers_count ?? $this->followers()->count(),
             'following_count' => $this->following_count ?? $this->following()->count(),
             'posts_count' => $this->posts_count ?? $this->posts()->count(),

@@ -15,7 +15,7 @@ class AuthController extends Controller
     {
         $data = $request->validate([
             'name' => 'required|string|max:255',
-            'username' => 'required|string|max:50|unique:users|alpha_dash',
+            'username' => 'required|string|max:30|unique:users|alpha_dash',
             'email' => 'required|email|unique:users',
             'password' => 'required|string|min:8|confirmed',
         ]);
@@ -64,7 +64,7 @@ class AuthController extends Controller
         $user->currentAccessToken()->delete();
         $token = $user->createToken('api')->plainTextToken;
 
-        return response()->json(['token' => $token]);
+        return response()->json(['access_token' => $token]);
     }
 
     public function me(Request $request): UserResource

@@ -14,6 +14,8 @@ class Post extends Model
 
     protected $fillable = ['user_id', 'caption', 'image_path'];
 
+    protected $attributes = ['likes_count' => 0, 'comments_count' => 0];
+
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);

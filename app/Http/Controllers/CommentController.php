@@ -13,7 +13,7 @@ class CommentController extends Controller
 {
     public function index(Post $post): AnonymousResourceCollection
     {
-        $comments = $post->comments()->with('user')->latest()->paginate(15);
+        $comments = $post->comments()->with('user')->latest()->latest('id')->paginate(15);
 
         return CommentResource::collection($comments);
     }

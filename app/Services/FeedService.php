@@ -16,6 +16,8 @@ class FeedService
             ->with('user')
             ->withExists(['likes as liked_by_me' => fn($q) => $q->where('user_id', $user->id)])
             ->latest()
+            // Sem o desempate, o cursor pula os posts publicados no mesmo segundo.
+            ->latest('id')
             ->cursorPaginate($perPage);
     }
 }

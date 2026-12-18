@@ -22,7 +22,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/users/me/avatar', [UserController::class, 'updateAvatar']);
     Route::get('/users/search', [UserController::class, 'search']);
     Route::get('/users/suggestions', [UserController::class, 'suggestions']);
-    Route::get('/users/{username}', [UserController::class, 'show'])->where('username', '[a-zA-Z0-9_]+');
+    Route::get('/users/{username}', [UserController::class, 'show']);
     Route::put('/users/{user}', [UserController::class, 'update']);
 
     Route::get('/users/{user}/posts', [PostController::class, 'userPosts']);

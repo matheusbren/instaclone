@@ -13,7 +13,7 @@ class PostResource extends JsonResource
         return [
             'id' => $this->id,
             'caption' => $this->caption,
-            'image_url' => Storage::url($this->image_path),
+            'image_url' => Storage::disk('public')->url($this->image_path),
             'likes_count' => $this->likes_count,
             'comments_count' => $this->comments_count,
             'liked_by_me' => array_key_exists('liked_by_me', $this->resource->getAttributes())
