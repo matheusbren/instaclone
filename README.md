@@ -1,5 +1,7 @@
 # InstaClone — Backend API
 
+[![Testes](https://github.com/matheusbren/instaclone/actions/workflows/testes.yml/badge.svg?branch=master)](https://github.com/matheusbren/instaclone/actions/workflows/testes.yml)
+
 REST API para rede social inspirada no Instagram. Construída com Laravel 11 + FrankenPHP + MySQL, rodando via Docker.
 
 ## Stack
@@ -8,7 +10,8 @@ REST API para rede social inspirada no Instagram. Construída com Laravel 11 + F
 - **FrankenPHP** (servidor HTTP baseado em Caddy)
 - **MySQL 8**
 - **Laravel Sanctum** para autenticação por token
-- **MinIO** (opcional) para armazenamento de arquivos S3-compatível
+- **Swagger** (L5-Swagger) para a documentação da API
+- **MinIO** (armazenamento compatível com S3): sobe no Docker, mas a API ainda não o usa. As imagens ficam no disco `public` do Laravel
 
 ## Requisitos
 
@@ -21,29 +24,47 @@ REST API para rede social inspirada no Instagram. Construída com Laravel 11 + F
 git clone https://github.com/matheusbren/instaclone.git
 cd instaclone
 
-# Configure o .env
-cp .env.example .env  # edite APP_KEY e credenciais se necessário
+# Crie o arquivo de configuração
+cp .env.example .env
 
 # Suba os containers
 docker compose up -d --build
+
+# Gere a chave da aplicação (ela fica só no seu .env, que o git ignora)
+docker compose exec app php artisan key:generate
 ```
 
-API disponível em `http://localhost:8000`.  
-Frontend disponível em `http://localhost:3000`.
+| O que | Endereço |
+|---|---|
+| Frontend | http://localhost:3000 |
+| API | http://localhost:8000/api |
+| Documentação (Swagger) | http://localhost:8000/api/documentation |
 
-As migrations rodam automaticamente na inicialização do container.
+As migrations rodam sozinhas quando o container sobe. Para experimentar, crie uma conta pelo frontend ou pelo Swagger.
+
+## Testes
+
+Fora do Docker, com o `.env` já criado, PHP 8.2 ou mais novo (extensões `gd` e `pdo_sqlite`) e Composer:
+
+```bash
+composer install
+php artisan test
+```
+
+Os testes cobrem conta, perfil, seguidores, posts, feed, curtidas e comentários. Eles usam um SQLite em memória, então não tocam no banco do seu `.env`. O GitHub roda os mesmos testes a cada push.
 
 ## Variáveis de ambiente (.env)
 
 | Variável | Descrição |
 |---|---|
-| `APP_KEY` | Chave de criptografia do Laravel |
+| `APP_KEY` | Chave de criptografia do Laravel (o `key:generate` preenche) |
 | `DB_DATABASE` | Nome do banco (padrão: `instaclone`) |
 | `DB_USERNAME` | Usuário do banco (padrão: `instaclone`) |
 | `DB_PASSWORD` | Senha do banco (padrão: `secret`) |
-| `FILESYSTEM_DISK` | Disk de arquivos (`public` para local, `s3` para MinIO) |
 
 ## Endpoints
+
+Todos, menos o cadastro e o login, pedem o cabeçalho `Authorization: Bearer <access_token>`.
 
 ### Auth
 | Método | Rota | Descrição |
@@ -72,7 +93,7 @@ As migrations rodam automaticamente na inicialização do container.
 ### Posts
 | Método | Rota | Descrição |
 |---|---|---|
-| GET | `/api/feed` | Feed paginado por cursor |
+| GET | `/api/feed` | Feed paginado por cursor (`?cursor=` e `?per_page=`, de 1 a 50) |
 | POST | `/api/posts` | Criar post (multipart) |
 | GET | `/api/posts/{post}` | Ver post |
 | PUT | `/api/posts/{post}` | Editar legenda |
@@ -95,8 +116,6 @@ As migrations rodam automaticamente na inicialização do container.
 
 ## Frontend
 
-O frontend (Vue 3) está na branch `frontend` deste repositório.
+O frontend, em Vue 3, está na branch [`frontend`](https://github.com/matheusbren/instaclone/tree/frontend) deste repositório. O `docker compose up` já baixa e monta essa branch.
 
-```bash
-git checkout frontend
-```
+Quem fez foi [@victor-raphael17](https://github.com/victor-raphael17), autor de 9 dos 10 commits dela.

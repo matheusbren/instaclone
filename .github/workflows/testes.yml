@@ -1,0 +1,32 @@
+name: Testes
+
+on:
+  pull_request:
+  push:
+    branches: [master]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: testes-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  testes:
+    name: Testes
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: gd, pdo_sqlite
+          coverage: none
+      - name: Instalar
+        run: |
+          cp .env.example .env
+          composer install --prefer-dist --no-interaction --no-progress
+      - name: Testes
+        run: php artisan test
